@@ -1,36 +1,54 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Daymark
 
-## Getting Started
+A single-user todo app built with Next.js, TypeScript, and SQLite. Tasks are stored on the server and remain available after restarting the app.
 
-First, run the development server:
+## Run locally
 
 ```bash
+npm install
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open [http://localhost:3000](http://localhost:3000). The SQLite database is created automatically at `data/todos.sqlite`.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Features
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+- Create, edit, complete, and delete tasks
+- Categories, priorities, and due dates
+- Today, Upcoming, All tasks, and Completed views
+- Search and daily progress summary
+- SQLite-backed API routes at `/api/todos`
 
-## Learn More
+## Deployment
 
-To learn more about Next.js, take a look at the following resources:
+This starter has no sign-in and its API is accessible to anyone who can reach the app. Use it locally or behind trusted access controls; do not expose it publicly with private task data.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+The SQLite database requires a persistent, writable filesystem. Many serverless deployments provide temporary storage, so use a persistent host or replace the local SQLite adapter with a hosted database before deploying there.
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## Docker
 
-## Deploy on Vercel
+Build and run locally with Docker Compose:
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+```bash
+docker compose up --build
+```
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Open [http://localhost:3000](http://localhost:3000). Compose mounts a named volume at `/app/data`, so your SQLite database survives container recreation. Stop the app with `docker compose down`; the named volume is kept. To remove the database too, use `docker compose down --volumes`.
+
+### Publish the image to Docker Hub
+
+Docker Hub stores container images; it does not run the app. Create a Docker Hub repository (for example, `daymark`), then replace `YOUR_DOCKERHUB_USERNAME` with your Docker Hub username:
+
+```bash
+docker login
+docker build -t YOUR_DOCKERHUB_USERNAME/daymark:1.0.0 .
+docker push YOUR_DOCKERHUB_USERNAME/daymark:1.0.0
+```
+
+To run the published image on a machine with Docker, keep the database on a persistent host directory:
+
+```bash
+docker run -d --name daymark --restart unless-stopped -p 3000:3000 -v daymark-data:/app/data YOUR_DOCKERHUB_USERNAME/daymark:1.0.0
+```
+
+Use a persistent-volume container host or VPS for the database. This app currently has no authentication; add sign-in and access controls before exposing it publicly.
